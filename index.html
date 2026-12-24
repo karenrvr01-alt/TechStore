@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content=" Store: computadoras, laptops, componentes y accesorios tecnológicos.">
+    <title>Store</title>
+
+    <!-- Conectar el archivo de estilos -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- ENCABEZADO -->
+    <header class="header">
+        <div class="container navbar">
+
+           <a href="#" class="logo">
+    STORE
+</a>
+
+            <nav class="menu">
+                <a href="#inicio">Inicio</a>
+                <a href="#categorias">Categorías</a>
+                <a href="#productos">Productos</a>
+                <a href="#contacto">Contacto</a>
+            </nav>
+
+            <div class="header-actions">
+
+    <input
+        type="search"
+        id="product-search"
+        class="search-input"
+        placeholder="Buscar productos..."
+        aria-label="Buscar productos">
+
+    <button 
+        class="cart-button" 
+        id="cart-button"
+        type="button"
+        aria-label="Carrito de compras">
+
+        🛒 <span id="cart-count">0</span>
+
+    </button>
+
+</div>
+    </header>
+
+
+    <!-- SECCIÓN PRINCIPAL -->
+    <main>
+
+        <section class="hero" id="inicio">
+            <div class="container hero-content">
+
+                <div class="hero-text">
+                    <span class="eyebrow">TECNOLOGÍA PARA TU MUNDO</span>
+
+                    <h1>
+                        Descubre una nueva
+                        forma de vivir la
+                        <span>tecnología.</span>
+                    </h1>
+
+                    <p>
+                        Encuentra las mejores computadoras, laptops
+                        y accesorios para llevar tus ideas más lejos.
+                    </p>
+
+                    <a href="#productos" class="primary-button">
+                        Explorar productos
+                    </a>
+                </div>
+
+                <div class="hero-image">
+                    <img
+                        src="https://images.unsplash.com/photo-1496181133206-80ce9b88a853"
+                        alt="Laptop moderna sobre un escritorio">
+                </div>
+
+            </div>
+        </section>
+
+
+        <!-- CATEGORÍAS -->
+        <section class="categories section" id="categorias">
+            <div class="container">
+
+                <div class="section-heading">
+                    <span class="eyebrow">EXPLORA NUESTRA TIENDA</span>
+                    <h2>Compra por categorías</h2>
+                    <p>Encuentra todo lo que necesitas en un solo lugar.</p>
+                </div>
+
+                <div class="category-grid">
+
+                    <article class="category-card" data-category="laptops">
+                        <div class="category-icon">💻</div>
+                        <h3>Laptops</h3>
+                        <p>Potencia y movilidad.</p>
+                    </article>
+
+                    <article class="category-card" data-category="computadoras">
+                        <div class="category-icon">🖥️</div>
+                        <h3>Computadoras</h3>
+                        <p>Rendimiento para cada tarea.</p>
+                    </article>
+
+                    <article class="category-card" data-category="componentes">
+                        <div class="category-icon">⌨️</div>
+                        <h3>Componentes</h3>
+                        <p>Construye tu equipo ideal.</p>
+                    </article>
+
+                    <article class="category-card" data-category="accesorios">
+                        <div class="category-icon">🎧</div>
+                        <h3>Accesorios</h3>
+                        <p>Complementa tu experiencia.</p>
+                    </article>
+
+                </div>
+            </div>
+        </section>
+
+
+        <!-- PRODUCTOS DESTACADOS -->
+        <section class="products section" id="productos">
+            <div class="container">
+
+                <div class="section-heading">
+                    <span class="eyebrow">SELECCIÓN ESPECIAL</span>
+                    <h2>Productos destacados</h2>
+                    <p>Conoce algunos de nuestros productos favoritos.</p>
+                </div>
+
+                <div class="product-grid">
+
+                    <article class="product-card">
+                        <img
+                            src="https://images.unsplash.com/photo-1517336714731-489689fd1ca8"
+                            alt="Laptop plateada">
+
+                        <div class="product-info">
+                            <span class="product-category">Laptops</span>
+                            <h3>Laptop profesional</h3>
+                            <p class="price">RD$ 45,000</p>
+               
+<button
+    class="product-button"
+    onclick="mostrarDetalles('laptop')">
+    Ver detalles
+</button>
+
+<button
+    class="product-button add-to-cart"
+    data-name="Laptop profesional"
+    data-price="45000">
+    Agregar al carrito
+</button>
+               </div>
+                    </article>
+
+                    <article class="product-card">
+                        <img
+                            src="https://images.unsplash.com/photo-1587202372775-e229f172b9d7"
+                            alt="Computadora de escritorio">
+
+                        <div class="product-info">
+                            <span class="product-category">Computadoras</span>
+                            <h3>Computadora de escritorio</h3>
+                            <p class="price">RD$ 58,000</p>
+
+                            <button
+    class="product-button"
+    onclick="mostrarDetalles('pc')">
+    Ver detalles
+</button>
+
+<button 
+    class="product-button add-to-cart"
+    data-name="Computadora de escritorio"
+    data-price="58000">
+    Agregar al carrito
+</button>
+                        </div>
+                    </article>
+
+                    <article class="product-card">
+                        <img
+                            src="https://images.unsplash.com/photo-1527814050087-3793815479db"
+                            alt="Ratón de computadora">
+
+                        <div class="product-info">
+                            <span class="product-category">Accesorios</span>
+                            <h3>Mouse inalámbrico</h3>
+                            <p class="price">RD$ 1,500</p>
+
+                             <button
+    class="product-button"
+    onclick="mostrarDetalles('mouse')">
+    Ver detalles
+</button>
+
+<button 
+    class="product-button add-to-cart"
+    data-name="Mouse inalámbrico"
+    data-price="1500">
+    Agregar al carrito
+</button>
+                        </div>
+                    </article>
+
+
+<article class="product-card">
+    <img
+        src="https://images.unsplash.com/photo-1591488320449-011701bb6704"
+        alt="Tarjeta gráfica">
+
+    <div class="product-info">
+        <span class="product-category">Componentes</span>
+        <h3>Tarjeta gráfica RTX</h3>
+        <p class="price">RD$ 29,500</p>
+
+          <button
+    class="product-button"
+    onclick="mostrarDetalles('gpu')">
+    Ver detalles
+</button>
+
+        <button
+            class="product-button add-to-cart"
+            data-name="Tarjeta gráfica RTX"
+            data-price="29500">
+            Agregar al carrito
+        </button>
+    </div>
+</article>
+
+
+<article class="product-card">
+    <img
+        src="https://images.unsplash.com/photo-1562976540-1502c2145186"
+        alt="Memoria RAM">
+
+    <div class="product-info">
+        <span class="product-category">Componentes</span>
+        <h3>Memoria RAM DDR5</h3>
+        <p class="price">RD$ 5,500</p>
+
+            <button
+    class="product-button"
+    onclick="mostrarDetalles('ram')">
+    Ver detalles
+</button>
+
+        <button
+            class="product-button add-to-cart"
+            data-name="Memoria RAM DDR5"
+            data-price="5500">
+            Agregar al carrito
+        </button>
+    </div>
+</article>
+
+
+<article class="product-card">
+    <img
+        src="https://images.unsplash.com/photo-1597872200969-2b65d56bd16b"
+        alt="Disco SSD">
+
+    <div class="product-info">
+        <span class="product-category">Componentes</span>
+        <h3>Disco SSD NVMe 1TB</h3>
+        <p class="price">RD$ 6,500</p>
+
+            <button
+    class="product-button"
+    onclick="mostrarDetalles('ssd')">
+    Ver detalles
+</button>
+
+        <button
+            class="product-button add-to-cart"
+            data-name="Disco SSD NVMe 1TB"
+            data-price="6500">
+            Agregar al carrito
+        </button>
+    </div>
+</article>
+
+
+<article class="product-card">
+    <img
+        src="https://hp.widen.net/content/rxkxdiqv4k/webp/rxkxdiqv4k.png?w=573&h=430&dpi=72&color=ffffff00"
+        alt="Laptop HP 14P" >
+
+    <div class="product-info">
+        <span class="product-category">Laptops</span>
+        <h3>Laptop HP 14P"</h3>
+        <p class="price">RD$ 22,700</p>
+        <button
+    class="product-button"
+    onclick="mostrarDetalles('hp14')">
+    Ver detalles
+</button>
+
+        <button
+            class="product-button add-to-cart"
+            data-name="Laptop HP 14P"
+            data-price="22700">
+            Agregar al carrito
+        </button>
+    </div>
+</article>
+
+
+<article class="product-card">
+    <img
+        src="https://casaroyal.vtexassets.com/arquivos/ids/164539-800-800?v=638808508289030000&width=800&height=800&aspect=true"
+        alt="LOGITECH AUDIFONOS GAMER G733 INALAMBRICOS LIGHTSPEED RGB BLACK">
+
+    <div class="product-info">
+        <span class="product-category">Accesorios</span>
+        <h3>LOGITECH AUDIFONOS GAMER G733 INALAMBRICOS LIGHTSPEED RGB BLACK</h3>
+        <p class="price">RD$ 3,200</p>
+
+          <button
+    class="product-button"
+    onclick="mostrarDetalles('g733')">
+    Ver detalles
+</button>
+
+        <button
+            class="product-button add-to-cart"
+            data-name="LOGITECH AUDIFONOS GAMER G733 INALAMBRICOS LIGHTSPEED RGB BLACK"
+            data-price="3200">
+            Agregar al carrito
+        </button>
+    </div>
+</article>
+
+
+<article class="product-card">
+    <img
+        src="https://m.media-amazon.com/images/I/71BJphkrXuL.jpg"
+        alt="AIGAMEPC Computadora de Escritorio para Gamer">
+
+    <div class="product-info">
+        <span class="product-category">Computadoras</span>
+        <h3>AIGAMEPC Computadora de Escritorio para Gamer </h3>
+        <p class="price">RD$ 62,099</p>
+
+         <button
+    class="product-button"
+    onclick="mostrarDetalles('aigame')">
+    Ver detalles
+</button>
+
+        <button
+            class="product-button add-to-cart"
+            data-name="AIGAMEPC Computadora de Escritorio para Gamer"
+            data-price="62099">
+            Agregar al carrito
+        </button>
+    </div>
+</article>
+
+
+<article class="product-card">
+    <img
+        src="https://clonesyperifericos.com/wp-content/uploads/2026/02/TORIX_ALAMBRICO_1.jpg"
+        alt="Teclado Gamer Trust Torix Mecánico alámbrico Black GXT 866">
+
+    <div class="product-info">
+        <span class="product-category">Accesorios</span>
+        <h3>Teclado Gamer Trust Torix Mecánico alámbrico Black GXT 866</h3>
+        <p class="price">RD$  4,300</p>
+
+          <button
+    class="product-button"
+    onclick="mostrarDetalles('teclado')">
+    Ver detalles
+</button>
+
+        <button
+            class="product-button add-to-cart"
+            data-name="Teclado Gamer Trust Torix Mecánico alámbrico Black GXT 866"
+            data-price="4300">
+            Agregar al carrito
+        </button>
+    </div>
+</article>
+
+
+<article class="product-card">
+    <img
+        src="https://www.hp.com/content/dam/sites/omen/worldwide/laptops/HX_OMEN_16_HannaHX_ShadowBlack_OLED_IR_4ZRGB_Freedos_CoreSet_Front.png"
+        alt="LAPTOP GAMER HYPERX OMEN 16 (INTEL)">
+
+    <div class="product-info">
+        <span class="product-category">Laptops</span>
+        <h3>LAPTOP GAMER HYPERX OMEN 16 (INTEL)</h3>
+        <p class="price">RD$ 32,099</p>
+
+        <button
+    class="product-button"
+    onclick="mostrarDetalles('omen')">
+    Ver detalles
+</button>
+
+        <button
+            class="product-button add-to-cart"
+            data-name="LAPTOP GAMER HYPERX OMEN 16 (INTEL)"
+            data-price="32099">
+            Agregar al carrito
+        </button>
+    </div>
+</article>
+
+
+<article class="product-card">
+    <img
+        src="https://m.media-amazon.com/images/S/aplus-media-library-service-media/08a6aad9-2314-4769-8e80-2174b9761301.__CR0,0,800,600_PT0_SX800_V1___.png"
+        alt="Panorama RTX 5060 Ti 16 GB">
+
+    <div class="product-info">
+        <span class="product-category">Computadoras</span>
+        <h3>Panorama RTX 5060 Ti 16 GB</h3>
+        <p class="price">RD$ 72,500</p>
+
+         <button
+    class="product-button"
+    onclick="mostrarDetalles('panorama')">
+    Ver detalles
+</button>
+
+        <button
+            class="product-button add-to-cart"
+            data-name="Panorama RTX 5060 Ti 16 GB"
+            data-price="72500">
+            Agregar al carrito
+        </button>
+    </div>
+</article>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+
+    <!-- PIE DE PÁGINA -->
+    <footer class="footer" id="contacto">
+        <div class="container footer-content">
+            <a href="#" class="logo">
+    STORE
+</a>
+
+            <p>La tecnología que necesitas, en un solo lugar.</p>
+            <p class="copyright">
+                © 2026 Store. Todos los derechos reservados.
+            </p>
+        </div>
+    </footer>
+
+
+    <!-- Conectar JavaScript -->
+    <script src="script.js"></script>
+
+</body>
+</html>
