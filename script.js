@@ -841,7 +841,7 @@ document.addEventListener("submit", async function(evento) {
 
         // ENVIAR EL PEDIDO AL SERVIDOR
         const respuesta = await fetch(
-            "https://tech-8uas.onrender.com/api/pedidos",
+            "https://store-backend-4d8i.onrender.com/api/pedidos",
             {
                 method: "POST",
                 headers: {
