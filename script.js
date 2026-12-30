@@ -1,137 +1,282 @@
 
-// STORE - CARRITO DE COMPRAS
+/* =========================================
+   COMPUNOVA - SISTEMA PRINCIPAL
+   CARRITO, PRODUCTOS, BUSCADOR Y PEDIDOS
+========================================= */
 
-console.log("¡Bienvenido a HStore!");
+console.log("¡Bienvenido a CompuNova!");
 
-// Lista donde guardaremos los productos
-let carrito = [];
+// =========================================
+// 1. CONFIGURACIÓN Y ALMACENAMIENTO
+// =========================================
 
-// Seleccionar los elementos de HTML
-const botonesAgregar = document.querySelectorAll(".add-to-cart");
+const CLAVE_PRODUCTOS = "store_productos";
+const CLAVE_PEDIDOS = "store_pedidos";
+const CLAVE_CARRITO = "compunova_carrito";
+
+let carrito = cargarDatos(CLAVE_CARRITO, []);
+
+const contenedorProductos = document.getElementById("product-grid");
 const contadorCarrito = document.getElementById("cart-count");
 const botonCarrito = document.getElementById("cart-button");
-
-// Función para actualizar el contador
-function actualizarContador() {
-    let cantidad = 0;
-
-    carrito.forEach(function(producto) {
-        cantidad += producto.cantidad;
-    });
-
-    contadorCarrito.textContent = cantidad;
-}
-
-// Agregar productos al carrito
-botonesAgregar.forEach(function(boton) {
-
-    boton.addEventListener("click", function() {
-
-        const nombre = boton.dataset.name;
-        const precio = Number(boton.dataset.price);
-
-        const productoExistente = carrito.find(function(producto) {
-            return producto.nombre === nombre;
-        });
-
-        if (productoExistente) {
-            productoExistente.cantidad++;
-        } else {
-            carrito.push({
-                nombre: nombre,
-                precio: precio,
-                cantidad: 1
-            });
-        }
-
-        actualizarContador();
-
-    
-    });
-
-});
-
-
-
-// BUSCADOR Y FILTROS DE CATEGORÍAS
-
 const buscador = document.getElementById("product-search");
-
-const productos = document.querySelectorAll(".product-card");
 
 const categorias = document.querySelectorAll(".category-card");
 
 let categoriaSeleccionada = "";
+let productoSeleccionado = null;
 
-// Función para buscar y filtrar productos
+function cargarDatos(clave, valorPredeterminado) {
+    try {
+        const datos = JSON.parse(localStorage.getItem(clave));
+        return datos !== null ? datos : valorPredeterminado;
+    } catch (error) {
+        console.error("Error al leer:", clave, error);
+        return valorPredeterminado;
+    }
+}
+
+function guardarCarrito() {
+    localStorage.setItem(CLAVE_CARRITO, JSON.stringify(carrito));
+}
+
+function formatoPrecio(precio) {
+    return "RD$ " + Number(precio).toLocaleString("es-DO");
+}
+
+// =========================================
+// 2. PRODUCTOS DEL PANEL ADMINISTRATIVO
+// =========================================
+
+function obtenerProductosAdmin() {
+    const productos = cargarDatos(CLAVE_PRODUCTOS, []);
+    return Array.isArray(productos) ? productos : [];
+}
+
+function mostrarProductosAdmin() {
+
+    if (!contenedorProductos) return;
+
+    // Eliminar solamente las tarjetas administrativas anteriores.
+    contenedorProductos
+        .querySelectorAll(".admin-product-card")
+        .forEach(tarjeta => tarjeta.remove());
+
+    const productosAdmin = obtenerProductosAdmin();
+
+    productosAdmin.forEach(function(producto) {
+
+        const tarjeta = document.createElement("article");
+        tarjeta.className = "product-card admin-product-card";
+
+        const imagen = document.createElement("img");
+        imagen.src = producto.imagen || "";
+        imagen.alt = producto.nombre || "Producto";
+
+        const informacion = document.createElement("div");
+        informacion.className = "product-info";
+
+        const categoria = document.createElement("span");
+        categoria.className = "product-category";
+        categoria.textContent = producto.categoria || "Otros";
+
+        const nombre = document.createElement("h3");
+        nombre.textContent = producto.nombre || "Producto";
+
+        const precio = document.createElement("p");
+        precio.className = "price";
+        precio.textContent = formatoPrecio(producto.precio);
+
+        const botonDetalles = document.createElement("button");
+        botonDetalles.type = "button";
+        botonDetalles.className = "product-button view-details";
+        botonDetalles.dataset.id = producto.id;
+        botonDetalles.textContent = "Ver detalles";
+
+        const botonAgregar = document.createElement("button");
+        botonAgregar.type = "button";
+        botonAgregar.className = "product-button add-to-cart";
+        botonAgregar.dataset.id = producto.id;
+        botonAgregar.dataset.name = producto.nombre;
+        botonAgregar.dataset.price = producto.precio;
+        botonAgregar.textContent = "Agregar al carrito";
+
+        informacion.append(
+            categoria,
+            nombre,
+            precio,
+            botonDetalles,
+            botonAgregar
+        );
+
+        tarjeta.append(imagen, informacion);
+        contenedorProductos.appendChild(tarjeta);
+
+    });
+}
+
+// =========================================
+// 3. AGREGAR PRODUCTOS AL CARRITO
+// =========================================
+
+function agregarProducto(id, nombre, precio) {
+
+    precio = Number(precio);
+
+    if (!nombre || !Number.isFinite(precio) || precio < 0) {
+        console.error("Producto o precio inválido.");
+        return;
+    }
+
+    const identificador = String(id || nombre);
+
+    const existente = carrito.find(function(producto) {
+        return String(producto.id) === identificador;
+    });
+
+    if (existente) {
+        existente.cantidad++;
+    } else {
+        carrito.push({
+            id: identificador,
+            nombre: nombre,
+            precio: precio,
+            cantidad: 1
+        });
+    }
+
+    guardarCarrito();
+    actualizarContador();
+
+}
+
+function actualizarContador() {
+
+    if (!contadorCarrito) return;
+
+    const cantidad = carrito.reduce(function(total, producto) {
+        return total + producto.cantidad;
+    }, 0);
+
+    contadorCarrito.textContent = cantidad;
+
+}
+
+// Escuchar los botones de agregar.
+if (contenedorProductos) {
+
+    contenedorProductos.addEventListener("click", function(evento) {
+
+        const boton = evento.target.closest(".add-to-cart");
+
+        if (!boton) return;
+
+        agregarProducto(
+            boton.dataset.id || boton.dataset.name,
+            boton.dataset.name,
+            boton.dataset.price
+        );
+
+    });
+
+}
+
+// =========================================
+// 4. BUSCADOR Y FILTROS
+// =========================================
+
 function filtrarProductos() {
 
-    const texto = buscador.value.toLowerCase().trim();
+    if (!contenedorProductos) return;
+
+    const texto = buscador
+        ? buscador.value.toLowerCase().trim()
+        : "";
+
+    const productos = contenedorProductos.querySelectorAll(".product-card");
 
     productos.forEach(function(producto) {
 
-        const nombre = producto.querySelector("h3").textContent.toLowerCase();
+        const nombre = producto.querySelector("h3")
+            ?.textContent.toLowerCase() || "";
 
-        const categoria = producto.querySelector(".product-category").textContent.toLowerCase();
+        const categoria = producto.querySelector(".product-category")
+            ?.textContent.toLowerCase().trim() || "";
 
         const coincideTexto =
             nombre.includes(texto) || categoria.includes(texto);
 
         const coincideCategoria =
             categoriaSeleccionada === "" ||
-            categoria === categoriaSeleccionada;
+            categoria === categoriaSeleccionada.toLowerCase();
 
-        if (coincideTexto && coincideCategoria) {
-
-            producto.style.display = "";
-
-        } else {
-
-            producto.style.display = "none";
-
-        }
+        producto.style.display =
+            coincideTexto && coincideCategoria ? "" : "none";
 
     });
 
 }
 
-// Detectar lo que escribe el usuario
-buscador.addEventListener("input", function() {
+if (buscador) {
+    buscador.addEventListener("input", filtrarProductos);
 
-    filtrarProductos();
+    buscador.addEventListener("keydown", function(evento) {
+        if (evento.key === "Enter") {
+            filtrarProductos();
 
-});
+            document.getElementById("productos")
+                ?.scrollIntoView({ behavior: "smooth" });
+        }
+    });
+}
 
-// Detectar cuando el usuario selecciona una categoría
 categorias.forEach(function(tarjeta) {
 
     tarjeta.addEventListener("click", function() {
 
-        categoriaSeleccionada = tarjeta.dataset.category;
+        categoriaSeleccionada = tarjeta.dataset.category || "";
 
-        // Quitar selección anterior
         categorias.forEach(function(categoria) {
             categoria.classList.remove("active");
         });
 
-        // Marcar categoría seleccionada
         tarjeta.classList.add("active");
 
         filtrarProductos();
 
-        // Desplazarse hasta los productos
-        document.getElementById("productos").scrollIntoView({
-            behavior: "smooth"
-        });
+        document.getElementById("productos")
+            ?.scrollIntoView({ behavior: "smooth" });
 
     });
 
 });
 
+const botonTodosProductos = document.getElementById(
+    "mostrar-todos-productos"
+);
 
-// CARRITO VISUAL DE TECH STORE
+if (botonTodosProductos) {
 
-// Crear el panel del carrito
+    botonTodosProductos.addEventListener("click", function() {
+
+        categoriaSeleccionada = "";
+
+        categorias.forEach(function(categoria) {
+            categoria.classList.remove("active");
+        });
+
+        if (buscador) buscador.value = "";
+
+        filtrarProductos();
+
+    });
+
+}
+
+// =========================================
+// 5. VENTANA VISUAL DEL CARRITO
+// =========================================
+
 const carritoPanel = document.createElement("div");
 
 carritoPanel.id = "cart-panel";
@@ -142,7 +287,8 @@ carritoPanel.innerHTML = `
 
         <div class="cart-header">
             <h2>Mi carrito</h2>
-            <button id="close-cart" class="close-cart">&times;</button>
+            <button id="close-cart" class="close-cart"
+                type="button">&times;</button>
         </div>
 
         <div id="cart-products" class="cart-products"></div>
@@ -153,7 +299,8 @@ carritoPanel.innerHTML = `
                 <strong id="cart-total">RD$ 0</strong>
             </div>
 
-            <button id="checkout-button" class="checkout-button">
+            <button id="checkout-button" class="checkout-button"
+                type="button">
                 Continuar con la compra
             </button>
         </div>
@@ -163,12 +310,6 @@ carritoPanel.innerHTML = `
 
 document.body.appendChild(carritoPanel);
 
-// Formatear precios en pesos dominicanos
-function formatoPrecio(precio) {
-    return "RD$ " + precio.toLocaleString("es-DO");
-}
-
-// Mostrar los productos del carrito
 function mostrarCarrito() {
 
     const contenedor = document.getElementById("cart-products");
@@ -195,279 +336,190 @@ function mostrarCarrito() {
     carrito.forEach(function(producto, indice) {
 
         const subtotal = producto.precio * producto.cantidad;
-
         total += subtotal;
 
         const elemento = document.createElement("div");
-
         elemento.className = "cart-product";
 
-        elemento.innerHTML = `
-            <div class="cart-product-info">
-                <h3>${producto.nombre}</h3>
-                <p>${formatoPrecio(producto.precio)}</p>
+        const informacion = document.createElement("div");
+        informacion.className = "cart-product-info";
 
-                <div class="quantity-controls">
-                    <button data-action="minus" data-index="${indice}">−</button>
-                    <span>${producto.cantidad}</span>
-                    <button data-action="plus" data-index="${indice}">+</button>
-                </div>
-            </div>
+        const nombre = document.createElement("h3");
+        nombre.textContent = producto.nombre;
 
-            <div class="cart-product-actions">
-                <strong>${formatoPrecio(subtotal)}</strong>
-                <button class="remove-product"
-                    data-action="remove"
-                    data-index="${indice}">
-                    Eliminar
-                </button>
-            </div>
+        const precio = document.createElement("p");
+        precio.textContent = formatoPrecio(producto.precio);
+
+        const controles = document.createElement("div");
+        controles.className = "quantity-controls";
+
+        controles.innerHTML = `
+            <button type="button" data-action="minus"
+                data-index="${indice}">−</button>
+            <span>${producto.cantidad}</span>
+            <button type="button" data-action="plus"
+                data-index="${indice}">+</button>
         `;
+
+        informacion.append(nombre, precio, controles);
+
+        const acciones = document.createElement("div");
+        acciones.className = "cart-product-actions";
+
+        const subtotalElemento = document.createElement("strong");
+        subtotalElemento.textContent = formatoPrecio(subtotal);
+
+        const eliminar = document.createElement("button");
+        eliminar.type = "button";
+        eliminar.className = "remove-product";
+        eliminar.dataset.action = "remove";
+        eliminar.dataset.index = indice;
+        eliminar.textContent = "Eliminar";
+
+        acciones.append(subtotalElemento, eliminar);
+        elemento.append(informacion, acciones);
 
         contenedor.appendChild(elemento);
 
     });
 
     totalElemento.textContent = formatoPrecio(total);
+
 }
 
-// Abrir el carrito
-botonCarrito.addEventListener("click", function() {
+if (botonCarrito) {
 
-    mostrarCarrito();
+    botonCarrito.addEventListener("click", function() {
+        mostrarCarrito();
+        carritoPanel.classList.add("active");
+    });
 
-    carritoPanel.classList.add("active");
+}
 
-});
-
-// Cerrar el carrito
 document.getElementById("close-cart").addEventListener("click", function() {
-
     carritoPanel.classList.remove("active");
-
 });
 
-// Cerrar al hacer clic fuera del panel
 carritoPanel.addEventListener("click", function(evento) {
-
     if (evento.target === carritoPanel) {
         carritoPanel.classList.remove("active");
     }
-
 });
 
-// Controlar cantidades y eliminar productos
-document.getElementById("cart-products").addEventListener("click", function(evento) {
+// Controlar cantidades y eliminar.
+document.getElementById("cart-products")
+    .addEventListener("click", function(evento) {
 
-    const boton = evento.target.closest("button[data-action]");
+        const boton = evento.target.closest("button[data-action]");
 
-    if (!boton) return;
+        if (!boton) return;
 
-    const indice = Number(boton.dataset.index);
-    const accion = boton.dataset.action;
+        const indice = Number(boton.dataset.index);
+        const accion = boton.dataset.action;
 
-    if (accion === "plus") {
-        carrito[indice].cantidad++;
-    }
+        if (!carrito[indice]) return;
 
-    if (accion === "minus") {
-        carrito[indice].cantidad--;
+        if (accion === "plus") {
+            carrito[indice].cantidad++;
+        }
 
-        if (carrito[indice].cantidad <= 0) {
+        if (accion === "minus") {
+            carrito[indice].cantidad--;
+
+            if (carrito[indice].cantidad <= 0) {
+                carrito.splice(indice, 1);
+            }
+        }
+
+        if (accion === "remove") {
             carrito.splice(indice, 1);
         }
-    }
 
-    if (accion === "remove") {
-        carrito.splice(indice, 1);
-    }
+        guardarCarrito();
+        actualizarContador();
+        mostrarCarrito();
 
-    actualizarContador();
-    mostrarCarrito();
+    });
 
-});
-
-// Botón para continuar con la compra
-document.getElementById("checkout-button").addEventListener("click", function() {
-
-    if (carrito.length === 0) {
-        alert("Agrega productos antes de continuar.");
-        return;
-    }
-
-    abrirFormularioCompra();
-
-});
-
-
-
-// ============================================
-// DETALLES DE PRODUCTOS - STORE
-// ============================================
+// =========================================
+// 6. INFORMACIÓN DE PRODUCTOS Y DETALLES
+// =========================================
 
 const detallesProductos = {
 
     laptop: {
         nombre: "Laptop profesional",
-        precio: "RD$ 45,000",
-        imagen: "https://images.unsplash.com/photo-1517336714731-489689fd1ca8",
-        descripcion: "Laptop versátil, ideal para estudiantes y profesionales que necesitan un equipo para trabajar, estudiar y realizar sus actividades diarias.",
-        caracteristicas: [
-            "Diseño moderno y elegante",
-            "Ideal para trabajo y estudio",
-            "Equipo portátil",
-            "Uso cotidiano y multitarea"
-        ]
+        descripcion: "Laptop ideal para estudiar, trabajar y realizar actividades diarias.",
+        caracteristicas: ["Diseño moderno", "Ideal para estudio", "Equipo portátil"]
     },
 
     pc: {
         nombre: "Computadora de escritorio",
-        precio: "RD$ 58,000",
-        imagen: "https://images.unsplash.com/photo-1587202372775-e229f172b9d7",
-        descripcion: "Equipo de escritorio diseñado para ofrecer comodidad en el hogar, la oficina y las actividades informáticas.",
-        caracteristicas: [
-            "Diseño de escritorio",
-            "Ideal para productividad",
-            "Permite conectar periféricos",
-            "Adecuada para diferentes tareas"
-        ]
+        descripcion: "Equipo diseñado para el hogar, la oficina y la productividad.",
+        caracteristicas: ["Diseño de escritorio", "Ideal para productividad"]
     },
 
     mouse: {
         nombre: "Mouse inalámbrico",
-        precio: "RD$ 1,500",
-        imagen: "https://images.unsplash.com/photo-1527814050087-3793815479db",
-        descripcion: "Accesorio práctico que permite controlar la computadora con comodidad y libertad de movimiento.",
-        caracteristicas: [
-            "Conexión inalámbrica",
-            "Diseño cómodo",
-            "Fácil de transportar",
-            "Ideal para oficina y estudio"
-        ]
+        descripcion: "Accesorio práctico para controlar tu computadora.",
+        caracteristicas: ["Conexión inalámbrica", "Diseño cómodo"]
     },
 
     gpu: {
         nombre: "Tarjeta gráfica RTX",
-        precio: "RD$ 29,500",
-        imagen: "https://images.unsplash.com/photo-1591488320449-011701bb6704",
-        descripcion: "Componente diseñado para procesar gráficos y mejorar la experiencia visual en videojuegos y aplicaciones compatibles.",
-        caracteristicas: [
-            "Tecnología gráfica NVIDIA RTX",
-            "Procesamiento de gráficos",
-            "Orientada a videojuegos",
-            "Compatible con aplicaciones gráficas según el modelo"
-        ]
+        descripcion: "Componente para procesar gráficos y mejorar la experiencia de videojuegos.",
+        caracteristicas: ["Tecnología NVIDIA RTX", "Procesamiento gráfico"]
     },
 
     ram: {
         nombre: "Memoria RAM DDR5",
-        precio: "RD$ 5,500",
-        imagen: "https://images.unsplash.com/photo-1562976540-1502c2145186",
-        descripcion: "Memoria diseñada para equipos compatibles con tecnología DDR5, que ayuda a gestionar aplicaciones y tareas simultáneas.",
-        caracteristicas: [
-            "Tecnología DDR5",
-            "Para computadoras compatibles",
-            "Apoya el rendimiento multitarea",
-            "Diseñada para sistemas modernos"
-        ]
+        descripcion: "Memoria para equipos compatibles con tecnología DDR5.",
+        caracteristicas: ["Tecnología DDR5", "Rendimiento multitarea"]
     },
 
     ssd: {
         nombre: "Disco SSD NVMe 1TB",
-        precio: "RD$ 6,500",
-        imagen: "https://images.unsplash.com/photo-1597872200969-2b65d56bd16b",
-        descripcion: "Unidad de almacenamiento de gran capacidad para guardar documentos, programas, fotografías y otros archivos.",
-        caracteristicas: [
-            "Capacidad de 1 TB",
-            "Tecnología SSD NVMe",
-            "Formato M.2",
-            "Almacenamiento de archivos y aplicaciones"
-        ]
+        descripcion: "Unidad de almacenamiento para documentos, programas y archivos.",
+        caracteristicas: ["Capacidad de 1 TB", "Tecnología NVMe"]
     },
 
     hp14: {
         nombre: "Laptop HP 14P",
-        precio: "RD$ 22,700",
-        imagen: "https://hp.widen.net/content/rxkxdiqv4k/webp/rxkxdiqv4k.png?w=573&h=430&dpi=72&color=ffffff00",
-        descripcion: "Laptop compacta de HP, pensada para quienes buscan un equipo práctico para estudiar, trabajar y realizar actividades cotidianas.",
-        caracteristicas: [
-            "Diseño compacto",
-            "Pantalla de clase 14 pulgadas según el nombre comercial",
-            "Fácil transporte",
-            "Ideal para tareas diarias"
-        ]
+        descripcion: "Laptop compacta para estudiar y trabajar.",
+        caracteristicas: ["Diseño compacto", "Fácil transporte"]
     },
 
     g733: {
         nombre: "Audífonos Logitech G733 Gamer",
-        precio: "RD$ 3,200",
-        imagen: "https://casaroyal.vtexassets.com/arquivos/ids/164539-800-800?v=638808508289030000&width=800&height=800&aspect=true",
-        descripcion: "Audífonos inalámbricos diseñados para disfrutar videojuegos, música y entretenimiento con un estilo gamer.",
-        caracteristicas: [
-            "Tecnología inalámbrica LIGHTSPEED",
-            "Iluminación RGB",
-            "Micrófono integrado",
-            "Diseño ligero"
-        ]
+        descripcion: "Audífonos inalámbricos para videojuegos y entretenimiento.",
+        caracteristicas: ["Conexión inalámbrica", "Iluminación RGB", "Micrófono integrado"]
     },
 
     aigame: {
         nombre: "AIGAMEPC Computadora Gamer",
-        precio: "RD$ 62,099",
-        imagen: "https://m.media-amazon.com/images/I/71BJphkrXuL.jpg",
-        descripcion: "Computadora de escritorio con orientación gamer, diseñada para disfrutar videojuegos y aplicaciones de entretenimiento.",
-        caracteristicas: [
-            "Diseño gamer",
-            "Formato de escritorio",
-            "Orientada al entretenimiento",
-            "Permite conectar periféricos gaming"
-        ]
+        descripcion: "Computadora de escritorio orientada al entretenimiento y los videojuegos.",
+        caracteristicas: ["Diseño gamer", "Formato de escritorio"]
     },
 
     teclado: {
         nombre: "Teclado Trust Torix GXT 866",
-        precio: "RD$ 4,300",
-        imagen: "https://clonesyperifericos.com/wp-content/uploads/2026/02/TORIX_ALAMBRICO_1.jpg",
-        descripcion: "Teclado mecánico diseñado para jugadores que buscan una experiencia de escritura y juego cómoda.",
-        caracteristicas: [
-            "Diseño mecánico",
-            "Conexión alámbrica",
-            "Estética gamer",
-            "Marca Trust"
-        ]
+        descripcion: "Teclado mecánico para escritura y videojuegos.",
+        caracteristicas: ["Diseño mecánico", "Conexión alámbrica"]
     },
 
     omen: {
         nombre: "Laptop HP OMEN 16 Gamer",
-        precio: "RD$ 32,099",
-        imagen: "https://www.hp.com/content/dam/sites/omen/worldwide/laptops/HX_OMEN_16_HannaHX_ShadowBlack_OLED_IR_4ZRGB_Freedos_CoreSet_Front.png",
-        descripcion: "Laptop de la línea OMEN de HP, orientada a los videojuegos y al entretenimiento digital.",
-        caracteristicas: [
-            "Línea gamer OMEN",
-            "Procesador Intel según la variante anunciada",
-            "Diseño orientado al gaming",
-            "Pantalla de clase 16 pulgadas"
-        ]
+        descripcion: "Laptop de la línea OMEN orientada a videojuegos.",
+        caracteristicas: ["Línea gamer OMEN", "Diseño gaming"]
     },
 
     panorama: {
         nombre: "Panorama RTX 5060 Ti 16 GB",
-        precio: "RD$ 72,500",
-        imagen: "https://m.media-amazon.com/images/S/aplus-media-library-service-media/08a6aad9-2314-4769-8e80-2174b9761301.__CR0,0,800,600_PT0_SX800_V1___.png",
-        descripcion: "Computadora gamer anunciada con tarjeta gráfica RTX 5060 Ti de 16 GB, pensada para disfrutar videojuegos y aplicaciones gráficas.",
-        caracteristicas: [
-            "Gráfica NVIDIA RTX 5060 Ti",
-            "16 GB de memoria gráfica",
-            "Orientada al gaming",
-            "Diseño de computadora de escritorio"
-        ]
+        descripcion: "Computadora gamer para videojuegos y aplicaciones gráficas.",
+        caracteristicas: ["Gráfica RTX 5060 Ti", "16 GB de memoria gráfica"]
     }
+
 };
-
-
-// ============================================
-// CREAR VENTANA DE DETALLES
-// ============================================
 
 const ventanaDetalles = document.createElement("div");
 
@@ -478,7 +530,7 @@ ventanaDetalles.innerHTML = `
     <div class="details-box">
 
         <button id="close-details" class="close-details"
-            aria-label="Cerrar detalles">
+            type="button" aria-label="Cerrar detalles">
             &times;
         </button>
 
@@ -488,7 +540,7 @@ ventanaDetalles.innerHTML = `
 
         <div class="details-info">
 
-            <span class="details-label">STORE PRODUCTOS</span>
+            <span class="details-label">COMPUNOVA PRODUCTOS</span>
 
             <h2 id="details-name"></h2>
 
@@ -500,144 +552,160 @@ ventanaDetalles.innerHTML = `
 
             <ul id="details-features"></ul>
 
-            <button id="details-add-cart" class="details-cart-button">
+            <button id="details-add-cart" class="details-cart-button"
+                type="button">
                 Agregar al carrito
             </button>
 
         </div>
-
     </div>
 `;
 
 document.body.appendChild(ventanaDetalles);
 
+function buscarProductoAdmin(id) {
 
-// ============================================
-// MOSTRAR DETALLES DEL PRODUCTO
-// ============================================
+    return obtenerProductosAdmin().find(function(producto) {
+        return String(producto.id) === String(id);
+    }) || null;
 
-let productoSeleccionado = null;
+}
 
-function mostrarDetalles(id) {
+// Función global para los botones onclick del HTML.
+window.mostrarDetalles = function(id) {
 
-    const producto = detallesProductos[id];
+    const productoAdmin = buscarProductoAdmin(id);
+    let producto = null;
 
-    if (!producto) {
-        console.error("No se encontró el producto:", id);
-        return;
+    if (productoAdmin) {
+
+        productoSeleccionado = {
+            id: String(productoAdmin.id),
+            nombre: productoAdmin.nombre,
+            precio: Number(productoAdmin.precio)
+        };
+
+        producto = {
+            nombre: productoAdmin.nombre,
+            precio: Number(productoAdmin.precio),
+            imagen: productoAdmin.imagen || "",
+            descripcion: productoAdmin.descripcion || "No hay descripción disponible.",
+            caracteristicas: productoAdmin.caracteristicas || []
+        };
+
+    } else {
+
+        const boton = contenedorProductos?.querySelector(
+            `.product-card button[onclick="mostrarDetalles('${id}')"]`
+        );
+
+        const tarjeta = boton?.closest(".product-card");
+
+        if (!tarjeta) return;
+
+        const botonAgregar = tarjeta.querySelector(".add-to-cart");
+
+        if (!botonAgregar) return;
+
+        const informacion = detallesProductos[id] || {};
+
+        productoSeleccionado = {
+            id: botonAgregar.dataset.id || botonAgregar.dataset.name,
+            nombre: botonAgregar.dataset.name,
+            precio: Number(botonAgregar.dataset.price)
+        };
+
+        producto = {
+            nombre: productoSeleccionado.nombre,
+            precio: productoSeleccionado.precio,
+            imagen: tarjeta.querySelector("img")?.src || "",
+            descripcion: informacion.descripcion || "Producto disponible en CompuNova.",
+            caracteristicas: informacion.caracteristicas || []
+        };
+
     }
 
-    productoSeleccionado = id;
+    document.getElementById("details-name").textContent = producto.nombre;
+    document.getElementById("details-price").textContent = formatoPrecio(producto.precio);
 
-    document.getElementById("details-name").textContent =
-        producto.nombre;
-
-    document.getElementById("details-price").textContent =
-        producto.precio;
-
-    document.getElementById("details-image").src =
-        producto.imagen;
-
-    document.getElementById("details-image").alt =
-        producto.nombre;
+    const imagen = document.getElementById("details-image");
+    imagen.src = producto.imagen;
+    imagen.alt = producto.nombre;
 
     document.getElementById("details-description").textContent =
         producto.descripcion;
 
     const lista = document.getElementById("details-features");
-
     lista.innerHTML = "";
 
     producto.caracteristicas.forEach(function(caracteristica) {
-
         const elemento = document.createElement("li");
-
         elemento.textContent = caracteristica;
-
         lista.appendChild(elemento);
-
     });
 
     ventanaDetalles.classList.add("active");
 
+};
+
+// Detalles de productos administrativos.
+if (contenedorProductos) {
+
+    contenedorProductos.addEventListener("click", function(evento) {
+
+        const boton = evento.target.closest(".view-details");
+
+        if (!boton) return;
+
+        window.mostrarDetalles(boton.dataset.id);
+
+    });
+
 }
 
-
-
-// ============================================
-// AGREGAR DESDE LOS DETALLES AL CARRITO
-// ============================================
-
+// Agregar producto desde la ventana de detalles.
 document.getElementById("details-add-cart")
     .addEventListener("click", function() {
 
         if (!productoSeleccionado) return;
 
-        const nombresProductos = {
-            laptop: "Laptop profesional",
-            pc: "Computadora de escritorio",
-            mouse: "Mouse inalámbrico",
-            gpu: "Tarjeta gráfica RTX",
-            ram: "Memoria RAM DDR5",
-            ssd: "Disco SSD NVMe 1TB",
-            hp14: "Laptop HP 14P",
-            g733: "LOGITECH AUDIFONOS GAMER G733 INALAMBRICOS LIGHTSPEED RGB BLACK",
-            aigame: "AIGAMEPC Computadora de Escritorio para Gamer",
-            teclado: "Teclado Gamer Trust Torix Mecánico alámbrico Black GXT 866",
-            omen: "LAPTOP GAMER HYPERX OMEN 16 (INTEL)",
-            panorama: "Panorama RTX 5060 Ti 16 GB"
-        };
-
-        const nombreBuscar = nombresProductos[productoSeleccionado];
-
-        const botones = document.querySelectorAll(".add-to-cart");
-
-        botones.forEach(function(boton) {
-
-            if (boton.dataset.name === nombreBuscar) {
-                boton.click();
-            }
-
-        });
+        agregarProducto(
+            productoSeleccionado.id,
+            productoSeleccionado.nombre,
+            productoSeleccionado.precio
+        );
 
         ventanaDetalles.classList.remove("active");
 
     });
-
-
-// ============================================
-// CERRAR VENTANA DE DETALLES
-// ============================================
 
 document.getElementById("close-details")
     .addEventListener("click", function() {
-
         ventanaDetalles.classList.remove("active");
-
     });
 
 ventanaDetalles.addEventListener("click", function(evento) {
-
     if (evento.target === ventanaDetalles) {
         ventanaDetalles.classList.remove("active");
     }
-
 });
 
 document.addEventListener("keydown", function(evento) {
 
     if (evento.key === "Escape") {
         ventanaDetalles.classList.remove("active");
+        carritoPanel.classList.remove("active");
     }
 
 });
 
-
-// ============================================
-// FORMULARIO PARA FINALIZAR LA COMPRA
-// ============================================
+// =========================================
+// 7. FORMULARIO DE FINALIZACIÓN DE COMPRA
+// =========================================
 
 function abrirFormularioCompra() {
+
+    if (document.getElementById("checkout-modal")) return;
 
     const formularioCompra = document.createElement("div");
 
@@ -647,9 +715,8 @@ function abrirFormularioCompra() {
     formularioCompra.innerHTML = `
         <div class="checkout-box">
 
-            <button id="close-checkout" class="close-checkout">
-                &times;
-            </button>
+            <button id="close-checkout" class="close-checkout"
+                type="button">&times;</button>
 
             <h2>Finalizar compra</h2>
 
@@ -658,35 +725,20 @@ function abrirFormularioCompra() {
             <form id="purchase-form">
 
                 <label for="cliente-nombre">Nombre completo</label>
-                <input
-                    type="text"
-                    id="cliente-nombre"
-                    placeholder="Escribe tu nombre"
-                    required
-                >
+                <input type="text" id="cliente-nombre"
+                    placeholder="Escribe tu nombre" required>
 
                 <label for="cliente-correo">Correo electrónico</label>
-                <input
-                    type="email"
-                    id="cliente-correo"
-                    placeholder="ejemplo@correo.com"
-                    required
-                >
+                <input type="email" id="cliente-correo"
+                    placeholder="ejemplo@correo.com" required>
 
                 <label for="cliente-telefono">Teléfono</label>
-                <input
-                    type="tel"
-                    id="cliente-telefono"
-                    placeholder="809-000-0000"
-                    required
-                >
+                <input type="tel" id="cliente-telefono"
+                    placeholder="809-000-0000" required>
 
                 <label for="cliente-direccion">Dirección de entrega</label>
-                <textarea
-                    id="cliente-direccion"
-                    placeholder="Escribe tu dirección"
-                    required
-                ></textarea>
+                <textarea id="cliente-direccion"
+                    placeholder="Escribe tu dirección" required></textarea>
 
                 <button type="submit" class="confirm-order">
                     Confirmar pedido
@@ -699,59 +751,174 @@ function abrirFormularioCompra() {
 
     document.body.appendChild(formularioCompra);
 
-// Cerrar formulario de compra
-document.getElementById("close-checkout").addEventListener("click", function() {
-    formularioCompra.remove();
-});
+    document.getElementById("close-checkout")
+        .addEventListener("click", function() {
+            formularioCompra.remove();
+        });
 
-// Cerrar al hacer clic fuera del formulario
-formularioCompra.addEventListener("click", function(evento) {
-    if (evento.target === formularioCompra) {
-        formularioCompra.remove();
-    }
-});
+    formularioCompra.addEventListener("click", function(evento) {
+        if (evento.target === formularioCompra) {
+            formularioCompra.remove();
+        }
+    });
 
 }
-// ============================================
-// CONFIRMAR PEDIDO
-// ============================================
 
-document.addEventListener("submit", function(evento) {
+document.getElementById("checkout-button")
+    .addEventListener("click", function() {
 
-    if (evento.target.id !== "purchase-form") {
-        return;
-    }
+        if (carrito.length === 0) {
+            alert("Agrega productos antes de continuar.");
+            return;
+        }
+
+        carritoPanel.classList.remove("active");
+        abrirFormularioCompra();
+
+    });
+
+
+// =========================================
+// 8. CONFIRMAR Y REGISTRAR PEDIDO
+// =========================================
+
+document.addEventListener("submit", async function(evento) {
+
+    if (evento.target.id !== "purchase-form") return;
 
     evento.preventDefault();
 
-    const nombre = document.getElementById("cliente-nombre").value;
-    const correo = document.getElementById("cliente-correo").value;
-    const telefono = document.getElementById("cliente-telefono").value;
-    const direccion = document.getElementById("cliente-direccion").value;
+    if (carrito.length === 0) {
+        alert("Tu carrito está vacío.");
+        return;
+    }
 
-    let total = 0;
-
-    carrito.forEach(function(producto) {
-        total += producto.precio * producto.cantidad;
-    });
-
-    alert(
-        "¡PEDIDO CONFIRMADO!\n\n" +
-        "Gracias por comprar en STORE, " + nombre + ".\n\n" +
-        "Correo: " + correo + "\n" +
-        "Teléfono: " + telefono + "\n" +
-        "Dirección: " + direccion + "\n\n" +
-        "Total del pedido: " + formatoPrecio(total)
+    const botonConfirmar = evento.target.querySelector(
+        'button[type="submit"]'
     );
 
-    carrito = [];
+    botonConfirmar.disabled = true;
 
-    actualizarContador();
+    const nombre = document.getElementById("cliente-nombre").value.trim();
+    const correo = document.getElementById("cliente-correo").value.trim();
+    const telefono = document.getElementById("cliente-telefono").value.trim();
+    const direccion = document.getElementById("cliente-direccion").value.trim();
 
-    document.getElementById("checkout-modal").remove();
+    const total = carrito.reduce(function(suma, producto) {
+        return suma + producto.precio * producto.cantidad;
+    }, 0);
 
-    mostrarCarrito();
+    const pedidos = cargarDatos(CLAVE_PEDIDOS, []);
 
-    carritoPanel.classList.remove("active");
+    if (!Array.isArray(pedidos)) {
+        alert("No se pudieron leer los pedidos anteriores.");
+        botonConfirmar.disabled = false;
+        return;
+    }
+
+    const nuevoPedido = {
+        id: "PED-" + Date.now(),
+        fecha: new Date().toLocaleString("es-DO"),
+        cliente: nombre,
+        correo: correo,
+        telefono: telefono,
+        direccion: direccion,
+
+        productos: carrito.map(function(producto) {
+            return {
+                id: producto.id,
+                nombre: producto.nombre,
+                cantidad: producto.cantidad,
+                precio: producto.precio
+            };
+        }),
+
+        total: total,
+        estado: "Pendiente"
+    };
+
+    try {
+
+        // ENVIAR EL PEDIDO AL SERVIDOR
+        const respuesta = await fetch(
+            "https://tech-8uas.onrender.com/api/pedidos",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(nuevoPedido)
+            }
+        );
+
+        const resultado = await respuesta.json();
+
+        if (!respuesta.ok) {
+            throw new Error(
+                resultado.detalle ||
+                resultado.error ||
+                "No se pudo registrar el pedido."
+            );
+        }
+
+        // GUARDAR UNA COPIA EN EL NAVEGADOR
+        pedidos.push(nuevoPedido);
+
+        localStorage.setItem(
+            CLAVE_PEDIDOS,
+            JSON.stringify(pedidos)
+        );
+
+        // VACIAR EL CARRITO
+        carrito = [];
+
+        guardarCarrito();
+        actualizarContador();
+
+        alert(
+            "¡PEDIDO CONFIRMADO!\n\n" +
+            "Gracias por comprar en CompuNova, " + nombre + ".\n\n" +
+            "Número de pedido: " + nuevoPedido.id + "\n" +
+            "Total: " + formatoPrecio(total)
+        );
+
+        document.getElementById("checkout-modal")?.remove();
+
+        mostrarCarrito();
+        carritoPanel.classList.remove("active");
+
+    } catch (error) {
+
+        console.error("Error al registrar el pedido:", error);
+
+        alert(
+            "No se pudo registrar tu pedido en el servidor.\n\n" +
+            "Detalle: " + error.message +
+            "\n\nTu carrito se conservará para que puedas intentarlo nuevamente."
+        );
+
+    } finally {
+
+        if (botonConfirmar.isConnected) {
+            botonConfirmar.disabled = false;
+        }
+
+    }
 
 });
+
+// =========================================
+// 9. INICIALIZAR LA TIENDA
+// =========================================
+
+function iniciarCompuNova() {
+
+    mostrarProductosAdmin();
+    actualizarContador();
+    filtrarProductos();
+
+    console.log("CompuNova está lista.");
+
+}
+
+iniciarCompuNova();
