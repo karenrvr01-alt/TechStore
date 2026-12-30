@@ -1,0 +1,71 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<body>
+
+    <div class="admin-container">
+
+        <aside class="sidebar">
+            <h2 class="logo">STORE<span>ADMIN</span></h2>
+            <p class="menu-title">MENÚ PRINCIPAL</p>
+
+            <nav>
+                <a href="dashboard.html">Inicio</a>
+                <a href="productos.html">Productos</a>
+                <a href="pedidos.html" class="active">Pedidos</a>
+                <a href="clientes.html">Clientes</a>
+                <a href="inventario.html">Inventario</a>
+                <a href="envios.html">Envíos</a>
+            </nav>
+
+            <a href="admin.html" class="logout">Cerrar sesión</a>
+        </aside>
+
+        <main class="main-content">
+
+            <header class="topbar">
+                <div>
+                    <h1>Gestión de pedidos</h1>
+                    <p>Consulta y administra los pedidos de STORE.</p>
+                </div>
+            </header>
+
+            <section class="dashboard-section">
+                <h2>Pedidos registrados</h2>
+
+                
+<div class="activity-box">
+    <p>Pedidos registrados en STORE</p>
+    <span>Aquí podrás consultar las compras realizadas por los clientes.</span>
+</div>
+
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>Número</th>
+                <th>Cliente</th>
+                <th>Productos</th>
+                <th>Total</th>
+                <th>Estado</th>
+                <th>Fecha</th>
+            </tr>
+        </thead>
+
+        <tbody id="orders-table">
+            <tr>
+                <td colspan="6">Cargando pedidos...</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+            </section>
+
+        </main>
+
+    </div>
+    
+       <script src="pedidos.js"></script>
+</body>
+</html>
