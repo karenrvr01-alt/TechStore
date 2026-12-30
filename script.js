@@ -818,7 +818,7 @@ document.addEventListener("submit", async function(evento) {
 
     const nuevoPedido = {
         id: "PED-" + Date.now(),
-        fecha: new Date().toLocaleString("es-DO"),
+        fecha: new Date().toISOString(),
         cliente: nombre,
         correo: correo,
         telefono: telefono,
